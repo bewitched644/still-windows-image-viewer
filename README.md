@@ -6,6 +6,16 @@ STILL is built around two equal priorities: **visual refinement and engineering 
 
 [Download the latest release](https://github.com/bewitched644/still-image-viewer/releases/latest) · [Report an issue](https://github.com/bewitched644/still-image-viewer/issues) · [Contributing](CONTRIBUTING.md)
 
+## Preview
+
+### Exhibition mode
+
+![STILL Exhibition mode showing a photograph, reading details, RGB histogram and thumbnail tray](docs/screenshots/exhibition-en.png)
+
+### Albums
+
+![STILL Albums mode showing the gallery wall, framed photographs and collection names](docs/screenshots/album-en.png)
+
 ## Why STILL
 
 - **Beauty in every detail.** Exhibition and Minimal modes, editorial layouts, restrained motion, carefully tuned glass and wall materials, and bilingual typography make image browsing feel composed rather than utilitarian.
