@@ -1,0 +1,13 @@
+/target/
+/.cargo-home/
+/.cargo/
+/benchmark/
+/dist/
+/dist-github/
+*.log
+*.pdb
+*.new
+*.old
+*.tmp
+.DS_Store
+Thumbs.db

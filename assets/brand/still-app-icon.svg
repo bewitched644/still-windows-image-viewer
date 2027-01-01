@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">静帧 STILL 应用图标</title>
+  <desc id="desc">居中的深墨圆角单帧照片，暖白圆日和墨青山峦，移除透明画布的多余留白。</desc>
+  <defs><clipPath id="window"><rect x="16" y="47" width="224" height="162" rx="29"/></clipPath></defs>
+  <rect x="16" y="47" width="224" height="162" rx="29" fill="#0D1418"/>
+  <g clip-path="url(#window)">
+    <g transform="translate(16 47) scale(1.19148936)">
+      <circle cx="130" cy="52" r="21" fill="#F1F4ED"/>
+      <path d="M-6 136C29 91 57 71 87 93C109 109 128 106 151 85C168 69 187 74 204 95V150H-6Z" fill="#17323C"/>
+    </g>
+  </g>
+</svg>

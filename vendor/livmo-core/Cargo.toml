@@ -1,0 +1,15 @@
+[package]
+name = "livmo-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Vendored pure-Rust Motion Photo / Live Photo inspection and lossless remux core"
+
+[lib]
+name = "livmo_core"
+path = "src/lib.rs"
+
+[dependencies]
+thiserror = "2"
+uuid = { version = "1", features = ["v4"] }

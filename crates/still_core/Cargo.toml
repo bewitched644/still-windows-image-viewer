@@ -1,0 +1,66 @@
+[package]
+name = "still_core"
+version = "0.16.0"
+edition = "2021"
+publish = false
+description = "静帧 STILL 的本地图片性能内核"
+license = "MIT OR Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# 只启用已通过许可证与本地基准准入的像素处理库。
+zune-jpeg = { version = "0.5.17", default-features = false, features = ["std", "x86"] }
+fast_image_resize = { version = "6.2.0", default-features = false, features = ["std"] }
+png = "0.18.1"
+# 静态 WebP 缩略图让 libwebp 在解码时直接缩到目标尺寸；另存副本还需要
+# 同一库的编码能力，供用户明确发起的 JPEG／WebP／PNG 导出使用。
+# webpx 为 MIT OR Apache-2.0，静态 libwebp 为 BSD-3-Clause。
+webpx = { version = "0.5.1", default-features = false, features = ["decode", "encode", "std"] }
+gif = "0.14.2"
+# 完整相机 EXIF 只读事实；不参与像素解码，不改变旧 ABI 结构。
+kamadak-exif = "0.6.2"
+# Mature decoders used by Oculante-class viewers. Only the formats admitted
+# below are compiled; no encoder or animation runtime is pulled into STILL.
+# hdr：Radiance RGBE→RGB32F；exr：OpenEXR RGB/RGBA 半精度或浮点→RGB(A)32F。两者纯 Rust，
+# 只提供线性浮点像素，显示用色调映射由 still_core 的 HDR 模块统一完成。
+image = { version = "=0.25.10", default-features = false, features = ["bmp", "tiff", "qoi", "hdr", "exr", "jpeg", "png"] }
+# Strip-level TIFF decoding for bounded-memory previews of very large images.
+tiff = "=0.11.3"
+# HEIC/HEIF 与 AVIF 共用纯 Rust 解码器；只启用解码，不携带编码器或 C 运行库。
+heifer = { version = "=1.10.0", default-features = false, features = ["heic", "avif"] }
+jxl-oxide = { version = "=0.8.1", default-features = false }
+resvg = { version = "=0.49.0", default-features = false, features = ["text", "system-fonts"] }
+usvg = { version = "=0.49.0", default-features = false, features = ["text", "system-fonts"] }
+tiny-skia = "=0.12.0"
+# 只读合成图的现代 fuzz-tested 解码器；不解析图层／资源里的未实现分支。
+zune-psd = "=0.5.1"
+# JPEG 2000（JP2 容器与 J2K 原始码流）：纯 Rust、内存安全实现；
+# image feature 仅用于 CMYK／ICC 到 sRGB 的正确转换，不引入 OpenJPEG C 库。
+hayro-jpeg2000 = { version = "=0.6.0", default-features = false, features = ["std", "simd", "image"] }
+flashraw = "=0.7.1"
+# 统一的 ICC／CICP → sRGB 色彩管理。与 heifer、JXL、JPEG 2000 已在使用的
+# 纯 Rust 实现同源；BSD-3-Clause OR Apache-2.0，不增加原生库依赖。
+moxcms = "=0.8.2"
+# HDR 原始预览交给最终 GPU 呈现时使用 IEEE 754 binary16 纹理。
+half = "=2.7.1"
+# 纯 Rust SIMD libjpeg-turbo 重实现（MIT OR Apache-2.0，源码随工程 vendored）。
+# JPEG 预览与整帧优先走纯 Rust SIMD 路径：编码器内直接做 DCT 1/8…7/8
+# 缩尺；不支持的子采样／颜色模型返回 None 后回退 zune-jpeg，保持既有边界。
+libjpeg-turbo-rs = { path = "../../vendor/libjpeg-turbo-rs" }
+# 纯 Rust 动态照片识别与无损 remux（MIT，源码 vendored）：Pixel/Google、
+# Samsung、Huawei/Honor、vivo/iQOO 与 Apple Live Photo 配对；不依赖平台视频库。
+livmo-core = { path = "../../vendor/livmo-core" }
+
+[dev-dependencies]
+# 仅测试时编码小尺寸无损／透明样本，不进入发布 DLL。
+webpx = { version = "0.5.1", default-features = false, features = ["decode", "encode", "icc", "std"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+strip = "symbols"
+

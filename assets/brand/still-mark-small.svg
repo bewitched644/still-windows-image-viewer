@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+  <title id="title">静帧 STILL 小尺寸图标</title>
+  <desc id="desc">简化山形的单帧照片图标，用于16至24像素。</desc>
+  <defs><clipPath id="small-window"><rect x="26" y="52" width="188" height="136" rx="24"/></clipPath></defs>
+  <rect x="26" y="52" width="188" height="136" rx="24" fill="#0D1418"/>
+  <g clip-path="url(#small-window)">
+    <circle cx="160" cy="101" r="22" fill="#F1F4ED"/>
+    <path d="M20 188L88 132L122 160L166 128L230 180V202H20Z" fill="#17323C"/>
+  </g>
+</svg>

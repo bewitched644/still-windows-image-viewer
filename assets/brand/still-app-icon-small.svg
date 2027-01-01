@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">静帧 STILL 小尺寸应用图标</title>
+  <desc id="desc">16至24像素使用的简化山形版本，保持同一深墨底、暖白日与墨青山。</desc>
+  <defs><clipPath id="window"><rect x="16" y="47" width="224" height="162" rx="29"/></clipPath></defs>
+  <rect x="16" y="47" width="224" height="162" rx="29" fill="#0D1418"/>
+  <g clip-path="url(#window)">
+    <g transform="translate(16 47) scale(1.19148936)">
+      <circle cx="134" cy="49" r="22" fill="#F1F4ED"/>
+      <path d="M-6 136L62 80L96 108L140 76L204 128V150H-6Z" fill="#17323C"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+name: Feature proposal
+description: Propose a focused improvement
+title: "[Proposal]: "
+labels: ["enhancement", "needs discussion"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: What is difficult today, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and tradeoffs
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: ["Viewing", "Decoding and formats", "Albums", "Wallpapers", "Settings and accessibility", "Windows integration", "Documentation and localization"]

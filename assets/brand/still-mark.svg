@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+  <title id="title">静帧 STILL 定稿图标</title>
+  <desc id="desc">深墨圆角照片中有暖白圆日与墨青山峦，只保留叠帧方案最前面的一张照片。</desc>
+  <defs>
+    <clipPath id="photo-window">
+      <rect x="26" y="52" width="188" height="136" rx="24"/>
+    </clipPath>
+  </defs>
+  <rect x="26" y="52" width="188" height="136" rx="24" fill="#0D1418"/>
+  <g clip-path="url(#photo-window)">
+    <circle cx="156" cy="104" r="21" fill="#F1F4ED"/>
+    <path d="M20 188C55 143 83 123 113 145C135 161 154 158 177 137C194 121 213 126 230 147V202H20Z" fill="#17323C"/>
+  </g>
+</svg>

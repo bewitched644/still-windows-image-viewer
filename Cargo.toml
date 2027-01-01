@@ -1,0 +1,107 @@
+[package]
+name = "still"
+version = "1.0.0"
+edition = "2024"
+publish = false
+description = "静帧 STILL 本地看图软件"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/bewitched644/still-image-viewer"
+homepage = "https://github.com/bewitched644/still-image-viewer"
+
+[features]
+default = []
+# The installer embeds the already-built target/release/still.exe and
+# still_thumbnail.dll. Keep it opt-in so ordinary `cargo build` / `cargo test`
+# never depend on those payload files existing.
+installer = []
+
+[[bin]]
+name = "still"
+path = "src/main.rs"
+
+[[bin]]
+name = "still-setup"
+path = "src/setup_entry.rs"
+required-features = ["installer"]
+
+[[bin]]
+name = "still-uninstaller"
+path = "src/uninstall_entry.rs"
+required-features = ["installer"]
+
+[lib]
+# Windows 资源管理器直接加载的 PSD／PSB 缩略图处理器。与主程序一起构建，
+# 输出 still_thumbnail.dll；应用通过 HKCU 注册同目录的这份 DLL。
+name = "still_thumbnail"
+path = "src/thumbnail_provider.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+gpui = { version = "=0.3.0" }
+gpui_platform = { version = "=0.3.0" }
+gpui-kit = { version = "=1.1.0" }
+image = { version = "=0.25.10", default-features = false, features = ["jpeg"] }
+# 放大查看时只把当前视口从细节源用 SIMD Lanczos3 重采样到物理像素，
+# 不把整张原始大图作为 GPUI 纹理，也不让 GPU 拉大已缩小的适配帧。
+fast_image_resize = { version = "=6.2.0", default-features = false, features = ["std", "rayon"] }
+# Folder import decodes independent previews on a bounded worker pool.
+rayon = "=1.12.0"
+# Online wallpaper experiment: HTTPS JSON + preview fetch only. Requests are
+# made by the background worker; no API key is embedded in the client.
+reqwest = { version = "=0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls-native-roots"] }
+sha2 = "=0.11.3"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+still_core = { path = "crates/still_core" }
+raw-window-handle = "0.6.2"
+still_presentation = { path = "crates/presentation" }
+
+[build-dependencies]
+embed-resource = "=3.0.12"
+
+# 平台视频播放后端只在 Windows 主程序层编译；容器解析和无损提取仍在纯 Rust
+# still_core。Media Foundation 负责系统已有 H.264／HEVC／AAC／LPCM 解码。
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-core = "=0.61.2"
+windows = { version = "=0.61.3", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Registry",
+    "Win32_Media_Audio",
+    "Win32_Media_MediaFoundation",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[patch.crates-io]
+# STILL fork: GPUI renders only scene colour off-screen; this locally pinned
+# copy no longer owns DirectComposition, the visible swap chain or window alpha.
+gpui_renderer_d3d11 = { path = "vendor/gpui_renderer_d3d11" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+# still_core 的 FFI 边界依赖 catch_unwind；abort 会让 catch_unwind 失效，
+# 任一第三方解码器 panic 都会直接终止看图进程。
+panic = "unwind"
+strip = "symbols"
+
+# 迭代测试用的快速 Release：保持 opt-level 3、panic=unwind 与最终 strip，
+# 只关闭跨 crate LTO 并启用增量缓存，避免每次 UI 小改都重做全程序优化。
+# 最终交付仍使用上面的 `release`（thin LTO），`dist` 仍保留 fat LTO。
+[profile.fast-release]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
