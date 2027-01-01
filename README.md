@@ -1,15 +1,15 @@
 # STILL · 静帧
 
-**A quiet, fast local image viewer for Windows — built in Rust with GPUI.**
+**An aesthetic, high-performance local image viewer for Windows — built in Rust with GPUI.**
 
-STILL is designed around a simple idea: opening a photograph should feel immediate, calm, and focused on the image itself. It combines a native GPU-rendered viewing surface, a multi-format decoding engine, an editorial gallery experience, and desktop productivity features in one lightweight Windows application.
+STILL is built around two equal priorities: **visual refinement and engineering performance**. Viewing a photograph should feel calm, deliberate, and gallery-like, yet never slow or heavy. Editorial typography, restrained motion, carefully tuned materials, and a native GPU presentation layer shape the experience; bounded decoding, lazy thumbnail hydration, viewport-aware detail rendering, and a local-first architecture make that beauty responsive in everyday use.
 
 [Download the latest release](https://github.com/bewitched644/still-image-viewer/releases/latest) · [Report an issue](https://github.com/bewitched644/still-image-viewer/issues) · [Contributing](CONTRIBUTING.md)
 
 ## Why STILL
 
-- **The image comes first.** Exhibition and Minimal modes remove visual noise and let the photograph, its light, and its colour shape the viewing surface.
-- **Fast where it matters.** The viewer uses a local-first pipeline, lazy thumbnail hydration, bounded image decoding, GPU presentation, and a dedicated decode/render architecture designed to keep memory predictable.
+- **Beauty in every detail.** Exhibition and Minimal modes, editorial layouts, restrained motion, carefully tuned glass and wall materials, and bilingual typography make image browsing feel composed rather than utilitarian.
+- **Performance you can feel.** A local-first pipeline, lazy thumbnail hydration, bounded decoding, viewport-aware detail rendering, GPU presentation, and a shared animation clock keep interaction immediate while memory stays predictable.
 - **Local by design.** Files are decoded on your machine. Viewing does not upload your personal photos, and original files are treated as read-only. Export always writes a new file.
 - **A gallery, not just a viewport.** Wallpapers, albums, framed prints, editorial typography, and a circular cover-flow viewer make browsing a collection feel deliberate rather than utilitarian.
 - **Built for real Windows workflows.** Current-user installation, file associations, Explorer thumbnail integration, drag-and-drop, same-folder navigation, and a portable build are first-class parts of the product.
