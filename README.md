@@ -1,10 +1,10 @@
-# STILL · 静帧
+# STILL · 静帧 — Aesthetic, High-Performance Windows Image Viewer
 
 **An aesthetic, high-performance local image viewer for Windows — built in Rust with GPUI.**
 
 STILL is built around two equal priorities: **visual refinement and engineering performance**. Viewing a photograph should feel calm, deliberate, and gallery-like, yet never slow or heavy. Editorial typography, restrained motion, carefully tuned materials, and a native GPU presentation layer shape the experience; bounded decoding, lazy thumbnail hydration, viewport-aware detail rendering, and a local-first architecture make that beauty responsive in everyday use.
 
-[Download the latest release](https://github.com/bewitched644/still-image-viewer/releases/latest) · [Report an issue](https://github.com/bewitched644/still-image-viewer/issues) · [Contributing](CONTRIBUTING.md)
+[Download the latest release](https://github.com/bewitched644/still-windows-image-viewer/releases/latest) · [Report an issue](https://github.com/bewitched644/still-windows-image-viewer/issues) · [Contributing](CONTRIBUTING.md)
 
 ## Preview
 
@@ -65,7 +65,7 @@ The renderer combines a CPU decode pipeline with a native GPU presentation layer
 
 ## Download
 
-Download ready-to-use Windows x64 builds from [GitHub Releases](https://github.com/bewitched644/still-image-viewer/releases/latest).
+Download ready-to-use Windows x64 builds from [GitHub Releases](https://github.com/bewitched644/still-windows-image-viewer/releases/latest).
 
 - **Installer:** `STILL-1.0-windows-x64-setup.exe` — installs for the current user and registers an uninstall entry.
 - **Portable:** `STILL-1.0-windows-x64-portable.zip` — extract and run `still.exe`.
@@ -90,7 +90,7 @@ Prerequisites:
 - Network access to fetch locked crates, or an equivalent local Cargo cache.
 
 ```powershell
-git clone https://github.com/bewitched644/still-image-viewer.git
+git clone https://github.com/bewitched644/still-windows-image-viewer.git
 cd still-image-viewer
 
 cargo check --locked
@@ -118,7 +118,7 @@ Useful areas include:
 - Windows packaging, signing, installer reliability, and shell integration.
 - Automated tests, reproducible builds, and performance profiling.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Bug reports and focused feature proposals can be filed through [GitHub Issues](https://github.com/bewitched644/still-image-viewer/issues). Please avoid attaching private photographs, credentials, or unreviewed full-desktop screenshots.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Bug reports and focused feature proposals can be filed through [GitHub Issues](https://github.com/bewitched644/still-windows-image-viewer/issues). Please avoid attaching private photographs, credentials, or unreviewed full-desktop screenshots.
 
 ## License
 
