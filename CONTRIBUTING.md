@@ -22,23 +22,24 @@ Security-sensitive reports should contain only enough detail to establish the is
 
 ## Development setup
 
-You will need a recent Rust toolchain with Rust 2024 edition support, Visual Studio Build Tools, the MSVC Windows SDK, and Windows x64.
+You will need Windows x64, a recent stable Rust toolchain with Rust 2024 edition support, Visual Studio Build Tools with the MSVC compiler and Windows SDK, and Git. STILL 1.0 was validated with Rust and Cargo 1.100.1; record the versions you actually use. See [Build from source](README.md#build-from-source) for the full prerequisites and expected outputs.
 
 ```powershell
 cargo check --locked
 cargo test --locked
-cargo build --release --locked --bin still
+cargo clippy --release --locked -- -D warnings
+cargo build --release --locked
 ```
 
-The full installer requires the production binary, the small standalone uninstaller, and the setup executable, in that order:
+The default release build produces both `target/release/still.exe` and `target/release/still_thumbnail.dll`. The full installer is optional and requires the production app and DLL, the small standalone uninstaller, and the setup executable, in that order:
 
 ```powershell
-cargo build --release --locked --bin still
+cargo build --release --locked
 cargo build --release --locked --features installer --bin still-uninstaller
 cargo build --release --locked --features installer --bin still-setup
 ```
 
-Use a local Cargo cache or registry mirror if your environment cannot reach crates.io. Do not commit caches, build output, or downloaded test photographs.
+The setup executable embeds the three release files at compile time. If any embedded file changes, rebuild it before rebuilding setup. Use a local Cargo cache or registry mirror if your environment cannot reach crates.io. Do not commit caches, build output, credentials, or downloaded test photographs.
 
 ## Making a pull request
 
@@ -55,7 +56,7 @@ Recommended validation:
 cargo check --locked
 cargo test --locked
 cargo clippy --release --locked -- -D warnings
-cargo build --release --locked --bin still
+cargo build --release --locked
 ```
 
 Format only the Rust files you changed:

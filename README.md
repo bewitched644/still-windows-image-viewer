@@ -82,29 +82,57 @@ The current builds are not Authenticode-signed, so Windows SmartScreen may show 
 
 ## Build from source
 
-Prerequisites:
+STILL 1.0 is built and validated on Windows x64 with the MSVC target. You need:
 
-- Windows 10 or later, x64.
-- A recent Rust toolchain with Rust 2024 edition support.
-- Visual Studio Build Tools with the MSVC Windows SDK.
-- Network access to fetch locked crates, or an equivalent local Cargo cache.
+- Windows 10 or later, x64. The published 1.0 build targets Windows 11 x64; some legacy Windows 10 shell paths still need validation on physical hardware.
+- Stable Rust and Cargo for `x86_64-pc-windows-msvc`, including Clippy and Rustfmt. Version 1.0 was built with `rustc 1.100.1` and `cargo 1.100.1`; there is no pinned `rust-toolchain.toml`, so record the versions you use.
+- Visual Studio Build Tools with the MSVC C++ build tools and Windows SDK.
+- Git and network access to fetch the crates locked in `Cargo.lock`, or an equivalent local Cargo cache or mirror.
+
+Run these commands in PowerShell; the first two obtain the repository and enter its root:
 
 ```powershell
 git clone https://github.com/bewitched644/still-windows-image-viewer.git
-cd still-image-viewer
+Set-Location still-windows-image-viewer
 
 cargo check --locked
 cargo test --locked
-cargo build --release --locked --bin still
+cargo clippy --release --locked -- -D warnings
+cargo build --release --locked
 ```
 
-The unpackaged executable is written to `target/release/still.exe`. To build the full installer payload:
+The default release build produces both runtime files:
+
+```text
+target/release/still.exe
+target/release/still_thumbnail.dll
+```
+
+Keep them in the same directory. To run the unpackaged development build directly:
 
 ```powershell
-cargo build --release --locked --bin still
+.\target\release\still.exe
+```
+
+Format only the Rust files you changed, for example:
+
+```powershell
+rustfmt --edition 2024 path\to\changed_file.rs
+```
+
+### Build the Windows installer
+
+The installer is optional and is not compiled by ordinary builds or tests. Its setup binary embeds three already-built release files at compile time, so build them in this order:
+
+```powershell
+cargo build --release --locked
 cargo build --release --locked --features installer --bin still-uninstaller
 cargo build --release --locked --features installer --bin still-setup
 ```
+
+Expected outputs under `target/release/` are `still.exe`, `still_thumbnail.dll`, `still-uninstaller.exe`, and `still-setup.exe`. Rebuild the release app and the uninstaller before rebuilding setup whenever any embedded file changes; replacing only the outer executable does not update the copies already embedded in an installer.
+
+The binaries produced from source are unsigned by default. The official release assets are assembled and published from a Windows x64 build machine; the repository does not currently include an automated installer or release workflow. Use a local Cargo cache, mirror, or `--offline` only after dependencies are available locally; never commit caches, `target/`, credentials, or downloaded photographs.
 
 ## Contributing
 
