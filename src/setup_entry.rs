@@ -24,6 +24,10 @@ const HAIRLINE: u32 = 0x0d141829; // rgba(13,20,24,0.16)
 
 const WINDOW_W: f32 = 560.0;
 const WINDOW_H: f32 = 340.0;
+#[cfg(target_os = "windows")]
+const DWMWA_TRANSITIONS_FORCEDISABLED: u32 = 3;
+#[cfg(target_os = "windows")]
+const DWMWA_CLOAK: u32 = 13;
 
 const PAYLOAD_EXE: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -174,22 +178,59 @@ impl Lang {
 }
 
 #[cfg(target_os = "windows")]
-fn force_installer_front(window: &Window) {
+fn installer_hwnd(window: &Window) -> Option<windows::Win32::Foundation::HWND> {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::WindowsAndMessaging::{
-        BringWindowToTop, HWND_NOTOPMOST, HWND_TOPMOST, SW_SHOW, SWP_NOMOVE, SWP_NOSIZE,
-        SWP_SHOWWINDOW, SetForegroundWindow, SetWindowPos, ShowWindow,
-    };
-    let Ok(handle) = HasWindowHandle::window_handle(window) else {
-        return;
-    };
+    let handle = HasWindowHandle::window_handle(window).ok()?;
     let RawWindowHandle::Win32(raw) = handle.as_raw() else {
+        return None;
+    };
+    Some(HWND(raw.hwnd.get() as *mut _))
+}
+
+#[cfg(target_os = "windows")]
+fn set_installer_dwm_attribute(
+    hwnd: windows::Win32::Foundation::HWND,
+    attribute: u32,
+    enabled: bool,
+) -> i32 {
+    #[link(name = "dwmapi")]
+    unsafe extern "system" {
+        fn DwmSetWindowAttribute(
+            hwnd: *mut std::ffi::c_void,
+            attribute: u32,
+            value: *const std::ffi::c_void,
+            size: u32,
+        ) -> i32;
+    }
+    let value: i32 = i32::from(enabled);
+    unsafe {
+        DwmSetWindowAttribute(
+            hwnd.0,
+            attribute,
+            (&value as *const i32).cast(),
+            std::mem::size_of::<i32>() as u32,
+        )
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn cloak_installer_for_first_frame(window: &Window) {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetWindowPos,
+    };
+    let Some(hwnd) = installer_hwnd(window) else {
         return;
     };
-    let hwnd = HWND(raw.hwnd.get() as *mut _);
+    // DWMWA_TRANSITIONS_FORCEDISABLED and DWMWA_CLOAK. DWM must not animate
+    // the first showing or expose a partially composed window while GPUI
+    // renders its first visible frame.
+    let transitions = set_installer_dwm_attribute(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, true);
+    let cloak = set_installer_dwm_attribute(hwnd, DWMWA_CLOAK, true);
+    trace(&format!(
+        "setup_cloak transitions={transitions} cloak={cloak}"
+    ));
     unsafe {
-        let _ = ShowWindow(hwnd, SW_SHOW);
         let _ = SetWindowPos(
             hwnd,
             Some(HWND_TOPMOST),
@@ -199,6 +240,20 @@ fn force_installer_front(window: &Window) {
             0,
             SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
         );
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn reveal_installer(window: &Window) {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        BringWindowToTop, HWND_NOTOPMOST, SWP_NOMOVE, SWP_NOSIZE, SetForegroundWindow, SetWindowPos,
+    };
+    let Some(hwnd) = installer_hwnd(window) else {
+        return;
+    };
+    let uncloak = set_installer_dwm_attribute(hwnd, DWMWA_CLOAK, false);
+    trace(&format!("setup_reveal_after_present uncloak={uncloak}"));
+    unsafe {
         let _ = SetForegroundWindow(hwnd);
         let _ = BringWindowToTop(hwnd);
         let _ = SetWindowPos(
@@ -208,7 +263,7 @@ fn force_installer_front(window: &Window) {
             0,
             0,
             0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
+            SWP_NOMOVE | SWP_NOSIZE,
         );
     }
 }
@@ -1173,8 +1228,17 @@ impl Render for SetupApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if !FIRST_RENDER.swap(true, Ordering::Relaxed) {
             trace("setup_first_render_entered");
-            #[cfg(target_os = "windows")]
-            force_installer_front(window);
+            // The first draw happens before GPUI presents it. Make the
+            // positioned native window visible under DWM's cloak for one
+            // presented frame, then reveal that complete frame in place.
+            window.on_next_frame(|window, _| {
+                #[cfg(target_os = "windows")]
+                cloak_installer_for_first_frame(window);
+                window.on_next_frame(|window, _| {
+                    #[cfg(target_os = "windows")]
+                    reveal_installer(window);
+                });
+            });
         }
         if !self.auto_started
             && matches!(self.phase, Phase::Welcome)
@@ -1562,6 +1626,10 @@ fn main() {
                     is_resizable: false,
                     is_minimizable: true,
                     is_movable: true,
+                    // Keep the native window hidden until GPUI has applied
+                    // the centered placement and presented the first frame.
+                    // Showing it from render exposes Windows' CW_USEDEFAULT
+                    // bounds first, which makes the installer drift.
                     show: false,
                     ..Default::default()
                 },
@@ -1570,9 +1638,8 @@ fn main() {
                     trace("setup_window_closure");
                     let app = cx.new(|cx| SetupApp::new(cx, lang));
                     window.focus(&app.read(cx).focus_handle.clone(), cx);
-                    // Reveal only after the first frame is wired; this also
-                    // activates the installer window instead of leaving it
-                    // behind the launcher/browser on release runs.
+                    // Apply GPUI's centered placement to the hidden native
+                    // window and bring it forward after its first frame.
                     #[cfg(target_os = "windows")]
                     window.activate_window();
                     trace("setup_window_created");
